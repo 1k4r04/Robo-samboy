@@ -31,7 +31,8 @@ async function enviar(para, texto) {
       text: { body: texto },
     }),
   });
-  if (!res.ok) console.error("Erro ao enviar:", await res.text());
+  const corpo = await res.text();
+  console.log(`Envio para ${para}: status ${res.status} ${corpo.slice(0, 300)}`);
 }
 
 async function avisarHugo(texto) {
@@ -126,7 +127,8 @@ app.post("/webhook", async (req, res) => {
   try {
     const entrada = req.body.entry?.[0]?.changes?.[0]?.value;
     const mensagem = entrada?.messages?.[0];
-    if (!mensagem || mensagem.from === MEU_NUMERO) return;
+    console.log("Webhook recebido:", JSON.stringify(req.body).slice(0, 500));
+    if (!mensagem) return;
     if (mensagem.type === "text") {
       await responder(mensagem.from, mensagem.text.body);
     } else if (mensagem.type === "image") {
